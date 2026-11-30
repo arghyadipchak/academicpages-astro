@@ -156,10 +156,6 @@ export async function getStaticPaths() {
         },
       });
     }
-    items.push({
-      params: { slug: `pages/${pageSlug}` },
-      props: { item: { title: page.data.title, category: 'Page' } },
-    });
   }
 
   return items;
@@ -184,6 +180,15 @@ function escapeXml(unsafe: string): string {
   });
 }
 
+function stripInlineMarkup(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*_`~]+/g, '')
+    .replace(/\$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function wrapText(text: string, maxCharsPerLine: number): string[] {
   const words = text.split(' ');
   const lines: string[] = [];
@@ -204,7 +209,7 @@ function wrapText(text: string, maxCharsPerLine: number): string[] {
 
 export const GET: APIRoute = async ({ props }) => {
   const item = (props as { item: OgItem }).item;
-  const lines = wrapText(item.title, 42);
+  const lines = wrapText(stripInlineMarkup(item.title), 42);
   const formattedDate = item.date ? formatDate(item.date) : '';
   const subtitle = [item.venue, formattedDate].filter(Boolean).join(' • ');
 

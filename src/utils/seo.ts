@@ -96,11 +96,13 @@ export function buildPersonSchema(
     );
   }
 
+  const siteUrl = new URL(resolveUrl('/'), siteBase).toString();
+
   return {
     '@type': 'Person',
     '@id': `${siteBase}#author`,
     name: author.name,
-    url: siteBase,
+    url: siteUrl,
     image: resolveSchemaImage(siteBase, avatarUrl),
     jobTitle: author.employer,
     description: author.bio,
@@ -112,11 +114,13 @@ export function buildPersonSchema(
  * Builds WebSite schema
  */
 export function buildWebSiteSchema(siteBase: string): SchemaOrgNode {
+  const siteUrl = new URL(resolveUrl('/'), siteBase).toString();
+
   return {
     '@type': 'WebSite',
     '@id': `${siteBase}#website`,
     name: siteConfig.title,
-    url: siteBase,
+    url: siteUrl,
     description: siteConfig.description,
     inLanguage: siteConfig.locale,
     publisher: { '@id': `${siteBase}#author` },
