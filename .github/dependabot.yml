@@ -14,6 +14,8 @@ updates:
     ignore:
       - dependency-name: prettier-plugin-astro
         versions: ['>= 1.0.0']
+      - dependency-name: typescript
+        versions: ['>= 7.0.0']
     groups:
       npm-packages:
         dependency-type: production
