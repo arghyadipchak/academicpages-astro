@@ -30,6 +30,7 @@
   }
 
   let globalMermaid: MermaidModule['default'] | null = null;
+  let plotlyLoadPromise: Promise<void> | null = null;
 
   function enhanceProse() {
     // 1. Code Block Copy Buttons
@@ -142,11 +143,11 @@
         );
         anchor.innerHTML = '#';
 
-        anchor.addEventListener('click', () => {
+        anchor.addEventListener('click', async () => {
           const url = new URL(window.location.href);
           url.hash = id;
-          navigator.clipboard?.writeText(url.toString());
-          announce('Heading permalink copied to clipboard');
+          if (await copyToClipboard(url.toString()))
+            announce('Heading permalink copied to clipboard');
         });
 
         heading.appendChild(anchor);
@@ -157,13 +158,9 @@
       '.prose pre[data-language="mermaid"], .prose pre code.language-mermaid, .prose .mermaid'
     );
     if (mermaidBlocks.length > 0) {
-      const loadMermaid = new Function('url', 'return import(url)') as (
-        url: string
-      ) => Promise<MermaidModule>;
-
-      loadMermaid(
-        'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs'
-      )
+      const mermaidUrl: string =
+        'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
+      (import(/* @vite-ignore */ mermaidUrl) as Promise<MermaidModule>)
         .then(({ default: mermaid }) => {
           globalMermaid = mermaid;
           const isDark =
@@ -171,7 +168,7 @@
           mermaid.initialize({
             startOnLoad: false,
             theme: isDark ? 'dark' : 'default',
-            securityLevel: 'loose',
+            securityLevel: 'strict',
           });
 
           mermaidBlocks.forEach(async (el, idx) => {
@@ -293,10 +290,19 @@
       };
 
       if (!customWin.Plotly) {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.plot.ly/plotly-2.35.2.min.js';
-        script.onload = renderPlots;
-        document.head.appendChild(script);
+        if (!plotlyLoadPromise) {
+          plotlyLoadPromise = new Promise<void>((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.plot.ly/plotly-2.35.2.min.js';
+            script.onload = () => resolve();
+            script.onerror = () => {
+              plotlyLoadPromise = null;
+              reject(new Error('Failed to load Plotly'));
+            };
+            document.head.appendChild(script);
+          });
+        }
+        plotlyLoadPromise.then(renderPlots).catch(() => {});
       } else renderPlots();
     }
   }
@@ -396,7 +402,7 @@
       globalMermaid.initialize({
         startOnLoad: false,
         theme: isDark ? 'dark' : 'default',
-        securityLevel: 'loose',
+        securityLevel: 'strict',
       });
 
       document
