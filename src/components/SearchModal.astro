@@ -281,10 +281,14 @@ import { Icon } from 'astro-icon/components';
     // Allow direct clicks on markdown links inside result descriptions without triggering item navigation
     searchList.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
-      if (target.closest('.search-result-desc a')) return;
+      if (target.closest('.search-result-desc a, .search-result-title')) return;
 
       const item = target.closest('.search-result-item') as HTMLElement;
-      if (item && item.dataset.url) window.location.href = item.dataset.url;
+      const titleLink = item?.querySelector(
+        '.search-result-title'
+      ) as HTMLAnchorElement | null;
+      if (titleLink) titleLink.click();
+      else if (item?.dataset.url) window.location.href = item.dataset.url;
     });
 
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -357,7 +361,7 @@ import { Icon } from 'astro-icon/components';
                   href="${escapeHtml(item.url)}"
                   class="search-result-title font-medium text-(--global-text-color) group-hover:text-(--global-link-color) block truncate"
                 >
-                  ${item.title}
+                  ${item.title.replace(/<\/?a\b[^>]*>/gi, '')}
                 </a>
                 ${
                   item.description

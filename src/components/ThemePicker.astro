@@ -158,13 +158,37 @@ const defaultDark =
   if (!window.__themePickerInit) {
     window.__themePickerInit = true;
 
+    const readStorage = (key) => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    };
+
+    const writeStorage = (key, value) => {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        // ignore storage errors in restricted contexts
+      }
+    };
+
+    const removeStorage = (key) => {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // ignore storage errors in restricted contexts
+      }
+    };
+
     const getActivePresets = (picker) => ({
       light:
-        localStorage.getItem('theme-light-preset') ||
+        readStorage('theme-light-preset') ||
         picker.dataset.defaultLight ||
         'default',
       dark:
-        localStorage.getItem('theme-dark-preset') ||
+        readStorage('theme-dark-preset') ||
         picker.dataset.defaultDark ||
         'default',
     });
@@ -250,7 +274,7 @@ const defaultDark =
             const mode = opt.dataset.presetMode;
             const name = opt.dataset.presetName;
             if (!mode || !name) return;
-            localStorage.setItem(`theme-${mode}-preset`, name);
+            writeStorage(`theme-${mode}-preset`, name);
             window.__applyTheme?.(mode);
             syncPickerState(mode);
           };
@@ -259,8 +283,8 @@ const defaultDark =
         const resetBtn = picker.querySelector('.theme-picker-reset');
         if (resetBtn) {
           resetBtn.onclick = () => {
-            localStorage.removeItem('theme-light-preset');
-            localStorage.removeItem('theme-dark-preset');
+            removeStorage('theme-light-preset');
+            removeStorage('theme-dark-preset');
             const current =
               document.documentElement.getAttribute('data-theme') || 'light';
             window.__applyTheme?.(current);

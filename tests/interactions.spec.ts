@@ -284,6 +284,12 @@ test.describe('Client-Side Interactive Components Tests', () => {
     const allBtn = page.locator('button[data-filter="all"]');
     await allBtn.click();
     await expect(journalsSection).toBeVisible();
+
+    await allBtn.focus();
+    await page.keyboard.press('ArrowRight');
+    const secondBtn = page.locator('.pub-filter-btn').nth(1);
+    await expect(secondBtn).toBeFocused();
+    await expect(secondBtn).toHaveAttribute('aria-selected', 'true');
   });
 
   test('Mobile author profile Follow button toggles social links list', async ({

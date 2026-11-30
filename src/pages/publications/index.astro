@@ -208,10 +208,26 @@ const categories = siteConfig.publicationCategories;
       }
     }
 
-    filterButtons.forEach((btn) => {
+    filterButtons.forEach((btn, idx) => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-filter') || 'all';
         applyFilter(key);
+      });
+
+      btn.addEventListener('keydown', (e) => {
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % filterButtons.length;
+        else if (e.key === 'ArrowLeft')
+          nextIdx = (idx - 1 + filterButtons.length) % filterButtons.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = filterButtons.length - 1;
+
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          const target = filterButtons[nextIdx];
+          target.focus();
+          applyFilter(target.getAttribute('data-filter') || 'all');
+        }
       });
     });
 

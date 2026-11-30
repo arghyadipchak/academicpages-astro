@@ -196,17 +196,31 @@ const {
   }}
 >
   const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  function readStorage(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+  function writeStorage(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // ignore storage errors in restricted contexts
+    }
+  }
   function applyTheme(explicitTheme, notify) {
-    if (explicitTheme) localStorage.setItem('theme', explicitTheme);
-    const storedTheme = explicitTheme || localStorage.getItem('theme');
+    if (explicitTheme) writeStorage('theme', explicitTheme);
+    const storedTheme = explicitTheme || readStorage('theme');
     const isDark =
       storedTheme === 'dark' || (!storedTheme && darkQuery.matches);
     const theme = isDark ? 'dark' : 'light';
     const root = document.documentElement;
     root.setAttribute('data-theme', theme);
     if (hasPicker) {
-      const lp = localStorage.getItem('theme-light-preset');
-      const dp = localStorage.getItem('theme-dark-preset');
+      const lp = readStorage('theme-light-preset');
+      const dp = readStorage('theme-dark-preset');
       if (lp) root.setAttribute('data-light-preset', lp);
       else root.removeAttribute('data-light-preset');
       if (dp) root.setAttribute('data-dark-preset', dp);
@@ -230,7 +244,7 @@ const {
   window.__applyTheme = applyTheme;
   applyTheme();
   darkQuery.addEventListener('change', () => {
-    if (!localStorage.getItem('theme')) applyTheme(undefined, true);
+    if (!readStorage('theme')) applyTheme(undefined, true);
   });
   document.addEventListener('astro:after-swap', () => applyTheme());
 </script>
